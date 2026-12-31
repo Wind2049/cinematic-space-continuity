@@ -1,0 +1,770 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cinematic Space Continuity input (structural schema; use CLI for cross-record rules)",
+  "description": "R2 wire schema. Semantic validation: unique content SHA across all reference IDs, unique background anchor per shot, complete chronological state and transition coverage, clipped event bindings, exact interval math and independent review digest are checked by continuity.py; this schema alone is not acceptance.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+    },
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "vector": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": -10000000,
+        "maximum": 10000000
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "object": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000000,
+            "maximum": 10000000
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000000,
+            "maximum": 10000000
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "heading": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "evidence": {
+          "enum": [
+            "declared",
+            "observed",
+            "design",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "position",
+        "dimensions",
+        "heading",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "scene": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "units": {
+          "enum": [
+            "meters",
+            "relative"
+          ]
+        },
+        "axes": {
+          "const": {
+            "x": "right",
+            "y": "forward",
+            "z": "up"
+          }
+        },
+        "axis": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -10000000,
+              "maximum": 10000000
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object"
+          },
+          "maxItems": 500
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "units",
+        "axes",
+        "axis",
+        "objects"
+      ],
+      "additionalProperties": false
+    },
+    "actor": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10000000.0
+        },
+        "appearance_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        }
+      },
+      "required": [
+        "id",
+        "height",
+        "appearance_version"
+      ],
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "time": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000000.0
+        },
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000000,
+            "maximum": 10000000
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "body_heading": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "head_heading": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "gaze": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "actor"
+                },
+                "target": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+                }
+              },
+              "required": [
+                "kind",
+                "target"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "point"
+                },
+                "target": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -10000000,
+                    "maximum": 10000000
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "required": [
+                "kind",
+                "target"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "support": {
+          "enum": [
+            "ground",
+            "elevated",
+            "air",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "enum": [
+            "declared",
+            "observed",
+            "design",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "actor",
+        "time",
+        "position",
+        "body_heading",
+        "head_heading",
+        "gaze",
+        "support",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "transition": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "interval": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000000,
+            "maximum": 10000000
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "mode": {
+          "enum": [
+            "continuous",
+            "hold",
+            "ellipsis"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "actor",
+        "interval",
+        "mode",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "asset": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "role": {
+          "enum": [
+            "environment",
+            "appearance",
+            "layout",
+            "storyboard",
+            "style",
+            "motion",
+            "audio",
+            "start_frame",
+            "end_frame"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "subject": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "allowed": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "environment",
+              "appearance",
+              "layout",
+              "camera",
+              "style",
+              "action",
+              "sound",
+              "start_frame",
+              "end_frame"
+            ]
+          },
+          "maxItems": 8
+        },
+        "evidence": {
+          "enum": [
+            "declared",
+            "observed",
+            "design",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "version",
+        "sha256",
+        "subject",
+        "allowed",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "actor": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "kind": {
+          "enum": [
+            "action",
+            "dialogue",
+            "sound"
+          ]
+        },
+        "interval": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000000,
+            "maximum": 10000000
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "id",
+        "actor",
+        "kind",
+        "interval",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "camera": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000000,
+            "maximum": 10000000
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "target": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000000,
+            "maximum": 10000000
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "up": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000000,
+            "maximum": 10000000
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "horizontal_fov_deg": {
+          "type": "number",
+          "minimum": 1,
+          "exclusiveMaximum": 179
+        },
+        "aspect": {
+          "type": "number",
+          "exclusiveMinimum": 0.1,
+          "exclusiveMaximum": 10
+        }
+      },
+      "required": [
+        "position",
+        "target",
+        "up",
+        "horizontal_fov_deg",
+        "aspect"
+      ],
+      "additionalProperties": false
+    },
+    "visibility": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "visible",
+            "partial",
+            "occluded",
+            "offscreen",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "enum": [
+            "declared",
+            "observed",
+            "design",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "state",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "use": {
+          "enum": [
+            "environment",
+            "appearance",
+            "layout",
+            "camera",
+            "style",
+            "action",
+            "sound",
+            "start_frame",
+            "end_frame"
+          ]
+        },
+        "subject": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        }
+      },
+      "required": [
+        "asset",
+        "use",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "background": {
+      "type": "object",
+      "properties": {
+        "anchor": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "depth": {
+          "enum": [
+            "near",
+            "middle",
+            "far"
+          ]
+        },
+        "state": {
+          "enum": [
+            "visible",
+            "partial",
+            "occluded",
+            "offscreen",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "enum": [
+            "declared",
+            "observed",
+            "design",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "anchor",
+        "depth",
+        "state",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "reviewed"
+          ]
+        },
+        "space_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "status",
+        "space_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "shot": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+        },
+        "interval": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -10000000,
+            "maximum": 10000000
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          },
+          "maxItems": 500
+        },
+        "camera_start": {
+          "$ref": "#/$defs/camera"
+        },
+        "camera_end": {
+          "$ref": "#/$defs/camera"
+        },
+        "cut": {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "enum": [
+                "same_side",
+                "reorient",
+                "axial"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "intent",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "visibility": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/visibility"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+          },
+          "maxItems": 500
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/binding"
+          },
+          "maxItems": 500
+        },
+        "background": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/background"
+          },
+          "maxItems": 500
+        }
+      },
+      "required": [
+        "id",
+        "interval",
+        "actors",
+        "camera_start",
+        "camera_end",
+        "cut",
+        "visibility",
+        "events",
+        "bindings",
+        "background"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "story-continuity/2"
+    },
+    "scene": {
+      "$ref": "#/$defs/scene"
+    },
+    "space_review": {
+      "$ref": "#/$defs/review"
+    },
+    "actors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/actor"
+      },
+      "maxItems": 500
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/state"
+      },
+      "maxItems": 2000
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/transition"
+      },
+      "maxItems": 2000
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/asset"
+      },
+      "maxItems": 500
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      },
+      "maxItems": 500
+    },
+    "shots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/shot"
+      },
+      "maxItems": 500
+    }
+  },
+  "required": [
+    "schema",
+    "scene",
+    "space_review",
+    "actors",
+    "states",
+    "transitions",
+    "assets",
+    "events",
+    "shots"
+  ],
+  "additionalProperties": false
+}

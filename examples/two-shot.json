@@ -1,0 +1,419 @@
+{
+  "schema": "story-continuity/2",
+  "scene": {
+    "id": "example-room",
+    "revision": 1,
+    "units": "meters",
+    "axes": {
+      "x": "right",
+      "y": "forward",
+      "z": "up"
+    },
+    "axis": [
+      [
+        0,
+        0
+      ],
+      [
+        4,
+        0
+      ]
+    ],
+    "objects": [
+      {
+        "id": "window",
+        "position": [
+          2,
+          5,
+          1.8
+        ],
+        "dimensions": [
+          2,
+          0.1,
+          1.5
+        ],
+        "heading": 180,
+        "evidence": "design"
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "visitor",
+      "height": 1.7,
+      "appearance_version": "v1"
+    },
+    {
+      "id": "host",
+      "height": 1.8,
+      "appearance_version": "v1"
+    }
+  ],
+  "states": [
+    {
+      "actor": "visitor",
+      "time": 0,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "body_heading": 0,
+      "head_heading": 0,
+      "gaze": {
+        "kind": "actor",
+        "target": "host"
+      },
+      "support": "ground",
+      "evidence": "design"
+    },
+    {
+      "actor": "visitor",
+      "time": 2,
+      "position": [
+        1,
+        0,
+        0
+      ],
+      "body_heading": 0,
+      "head_heading": 0,
+      "gaze": {
+        "kind": "actor",
+        "target": "host"
+      },
+      "support": "ground",
+      "evidence": "design"
+    },
+    {
+      "actor": "visitor",
+      "time": 4,
+      "position": [
+        1,
+        0,
+        0
+      ],
+      "body_heading": 0,
+      "head_heading": 0,
+      "gaze": {
+        "kind": "actor",
+        "target": "host"
+      },
+      "support": "ground",
+      "evidence": "design"
+    },
+    {
+      "actor": "host",
+      "time": 0,
+      "position": [
+        4,
+        0,
+        0
+      ],
+      "body_heading": 180,
+      "head_heading": 180,
+      "gaze": {
+        "kind": "actor",
+        "target": "visitor"
+      },
+      "support": "ground",
+      "evidence": "design"
+    },
+    {
+      "actor": "host",
+      "time": 2,
+      "position": [
+        4,
+        0,
+        0
+      ],
+      "body_heading": 180,
+      "head_heading": 180,
+      "gaze": {
+        "kind": "actor",
+        "target": "visitor"
+      },
+      "support": "ground",
+      "evidence": "design"
+    },
+    {
+      "actor": "host",
+      "time": 4,
+      "position": [
+        4,
+        0,
+        0
+      ],
+      "body_heading": 180,
+      "head_heading": 180,
+      "gaze": {
+        "kind": "actor",
+        "target": "visitor"
+      },
+      "support": "ground",
+      "evidence": "design"
+    }
+  ],
+  "transitions": [
+    {
+      "actor": "visitor",
+      "interval": [
+        0,
+        2
+      ],
+      "mode": "continuous",
+      "reason": "Explicit designed state transition."
+    },
+    {
+      "actor": "visitor",
+      "interval": [
+        2,
+        4
+      ],
+      "mode": "hold",
+      "reason": "Explicit designed state transition."
+    },
+    {
+      "actor": "host",
+      "interval": [
+        0,
+        2
+      ],
+      "mode": "hold",
+      "reason": "Explicit designed state transition."
+    },
+    {
+      "actor": "host",
+      "interval": [
+        2,
+        4
+      ],
+      "mode": "hold",
+      "reason": "Explicit designed state transition."
+    }
+  ],
+  "assets": [
+    {
+      "id": "geometry",
+      "role": "storyboard",
+      "version": "v1",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "subject": "scene",
+      "allowed": [
+        "layout",
+        "camera"
+      ],
+      "evidence": "design"
+    },
+    {
+      "id": "visitor-look",
+      "role": "appearance",
+      "version": "v1",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "subject": "visitor",
+      "allowed": [
+        "appearance"
+      ],
+      "evidence": "design"
+    }
+  ],
+  "events": [
+    {
+      "id": "approach",
+      "actor": "visitor",
+      "kind": "action",
+      "interval": [
+        0,
+        2
+      ],
+      "text": "Takes a short step toward the host."
+    },
+    {
+      "id": "greeting",
+      "actor": "host",
+      "kind": "dialogue",
+      "interval": [
+        2,
+        4
+      ],
+      "text": "Welcome in."
+    }
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "interval": [
+        0,
+        2
+      ],
+      "actors": [
+        "visitor",
+        "host"
+      ],
+      "camera_start": {
+        "position": [
+          2,
+          -6,
+          1.6
+        ],
+        "target": [
+          2,
+          0,
+          1.2
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "horizontal_fov_deg": 65,
+        "aspect": 1.777777778
+      },
+      "camera_end": {
+        "position": [
+          2,
+          -6,
+          1.6
+        ],
+        "target": [
+          2,
+          0,
+          1.2
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "horizontal_fov_deg": 65,
+        "aspect": 1.777777778
+      },
+      "cut": {
+        "intent": "same_side",
+        "reason": ""
+      },
+      "visibility": {
+        "visitor": {
+          "state": "visible",
+          "evidence": "design"
+        },
+        "host": {
+          "state": "visible",
+          "evidence": "design"
+        }
+      },
+      "events": [
+        "approach"
+      ],
+      "bindings": [
+        {
+          "asset": "geometry",
+          "use": "layout",
+          "subject": "scene"
+        },
+        {
+          "asset": "visitor-look",
+          "use": "appearance",
+          "subject": "visitor"
+        }
+      ],
+      "background": [
+        {
+          "anchor": "window",
+          "depth": "far",
+          "state": "unknown",
+          "evidence": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "interval": [
+        2,
+        4
+      ],
+      "actors": [
+        "visitor",
+        "host"
+      ],
+      "camera_start": {
+        "position": [
+          3,
+          -4,
+          1.7
+        ],
+        "target": [
+          2,
+          0,
+          1.2
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "horizontal_fov_deg": 65,
+        "aspect": 1.777777778
+      },
+      "camera_end": {
+        "position": [
+          3,
+          -4,
+          1.7
+        ],
+        "target": [
+          2,
+          0,
+          1.2
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ],
+        "horizontal_fov_deg": 65,
+        "aspect": 1.777777778
+      },
+      "cut": {
+        "intent": "same_side",
+        "reason": ""
+      },
+      "visibility": {
+        "visitor": {
+          "state": "visible",
+          "evidence": "design"
+        },
+        "host": {
+          "state": "visible",
+          "evidence": "design"
+        }
+      },
+      "events": [
+        "greeting"
+      ],
+      "bindings": [
+        {
+          "asset": "geometry",
+          "use": "layout",
+          "subject": "scene"
+        },
+        {
+          "asset": "visitor-look",
+          "use": "appearance",
+          "subject": "visitor"
+        }
+      ],
+      "background": [
+        {
+          "anchor": "window",
+          "depth": "far",
+          "state": "unknown",
+          "evidence": "unknown"
+        }
+      ]
+    }
+  ],
+  "space_review": {
+    "status": "pending",
+    "space_sha256": "b2345775e02b4d67f55574c4aef5f9c9fe051af34d3068e93740838c52e88822"
+  }
+}
